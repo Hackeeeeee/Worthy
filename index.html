@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05071a">
+<title>The Worthy Arrival ⚡</title>
+<!-- Fonts need internet; offline the page falls back to system fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Space+Grotesk:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05071a;--royal:#1f3fd1;--cyan:#38e8ff;--gold:#ffc94a;--ink:#eaf0ff;--mute:#96a3cf;--card:rgba(18,26,72,.72)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(120% 60% at 50% 0,#152069 0,var(--bg) 70%) var(--bg);color:var(--ink);font:400 16px/1.55 'Space Grotesk',system-ui,sans-serif;overflow-x:hidden}
+body.locked{overflow:hidden}
+h1,h2,.epic{font-family:'Cinzel',Georgia,serif;line-height:1.12}
+h2{font-size:clamp(1.7rem,7vw,2.6rem);text-align:center;margin-bottom:8px;background:linear-gradient(100deg,#fff 20%,var(--cyan),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--mute);margin-bottom:28px}
+section{max-width:760px;margin:0 auto;padding:64px 18px}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .7s,transform .7s}
+.reveal.on{opacity:1;transform:none}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#flash{position:fixed;inset:0;background:#cff8ff;opacity:0;pointer-events:none;z-index:55}
+button{font:700 1rem 'Space Grotesk',system-ui,sans-serif;cursor:pointer;border:0;border-radius:99px;padding:14px 24px;color:#07102e;background:linear-gradient(100deg,var(--gold),#ffe9a8);box-shadow:0 0 22px rgba(255,201,74,.4);touch-action:manipulation}
+button:active{transform:scale(.95)}
+button.ghost{background:transparent;color:var(--cyan);border:1.5px solid var(--cyan);box-shadow:0 0 14px rgba(56,232,255,.25)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+/* Glowing lightning border: a spinning gradient behind the card */
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+.bolt-card{position:relative;background:var(--card);border-radius:22px;padding:24px;border:2px solid transparent;
+ background:linear-gradient(#0d1440,#0a0f30) padding-box,conic-gradient(from var(--a),var(--royal),var(--cyan),#fff,var(--royal),var(--gold),var(--royal)) border-box;
+ animation:spin 5s linear infinite;box-shadow:0 0 34px rgba(56,232,255,.18)}
+@keyframes spin{to{--a:360deg}}
+
+/* Gate */
+#gate{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 45%,#14206a,#02030c 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:20px;transition:opacity .6s}
+#gate.gone{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+#lift{width:170px;height:170px;border-radius:50%;padding:0;user-select:none;-webkit-user-select:none;touch-action:none;color:var(--ink);
+ background:radial-gradient(#0d1440 62%,transparent 63%),conic-gradient(var(--cyan) calc(var(--p,0)*1%),#1b2660 0);box-shadow:0 0 calc(20px + var(--p,0)*.8px) var(--cyan)}
+#lift svg{width:80px;height:80px}
+
+/* Hero */
+#hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#hero .hammer{width:min(200px,48vw);filter:drop-shadow(0 0 18px var(--cyan));animation:float 4s ease-in-out infinite;cursor:pointer}
+@keyframes float{50%{transform:translateY(-14px) rotate(4deg)}}
+.zap{stroke:var(--cyan);stroke-width:2.5;fill:none;stroke-linejoin:round;animation:zap 1.6s steps(1) infinite}
+.zap:nth-of-type(2){animation-delay:.5s}.zap:nth-of-type(3){animation-delay:1.05s}
+@keyframes zap{0%,100%{opacity:0}10%,18%{opacity:1}14%{opacity:.2}30%{opacity:0}}
+h1{font-size:clamp(2.3rem,11vw,4.6rem);margin:18px 0;text-shadow:0 0 24px rgba(56,232,255,.7)}
+h1 .fname{display:block;color:var(--gold);text-shadow:0 0 28px rgba(255,201,74,.8)}
+.tag{letter-spacing:.3em;text-transform:uppercase;font-size:.75rem;color:var(--cyan)}
+.lead{max-width:32em;font-size:1.1rem}
+.down{margin-top:34px;color:var(--mute);animation:float 2s infinite;text-decoration:none}
+
+/* Influencer card */
+.profile{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.avatar{width:84px;height:84px;flex:none;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font:900 2rem 'Cinzel',serif;background:var(--royal) center/cover}
+.profile b{font-size:1.35rem}.profile small{display:block;color:var(--mute)}
+.count{text-align:center;margin:14px 0}
+#subs{font:400 clamp(2.4rem,12vw,3.6rem) 'Share Tech Mono',monospace;color:var(--cyan);display:inline-block}
+#subs.pop{animation:pop .3s}@keyframes pop{50%{transform:scale(1.25);color:var(--gold)}}
+.bar{height:10px;background:#1b2660;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .25s}
+#hype{width:100%;margin-top:18px;font-size:1.1rem}
+#hypeMsg{text-align:center;min-height:1.6em;margin-top:10px;color:var(--gold)}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.flip{background:none;box-shadow:none;padding:0;height:130px;perspective:800px;border-radius:16px;color:var(--ink)}
+.flip span{position:relative;display:block;height:100%;transform-style:preserve-3d;transition:transform .6s}
+.flip.on span{transform:rotateY(180deg)}
+.flip i,.flip em{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:16px;font-style:normal;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1.5px solid var(--royal);background:#0d1440}
+.flip i b{font-size:2rem}
+.flip em{transform:rotateY(180deg);border-color:var(--gold);color:var(--gold);font-size:.9rem;font-weight:500}
+.float{position:fixed;pointer-events:none;z-index:70;font-size:1.6rem;animation:rise 1.1s ease-out forwards}
+@keyframes rise{to{transform:translateY(-140px) rotate(25deg);opacity:0}}
+
+/* Scoreboard */
+.board{font-family:'Share Tech Mono',monospace}
+.board .top{display:flex;justify-content:space-between;color:var(--cyan);font-size:.85rem}
+.big{text-align:center;font-size:clamp(3rem,18vw,5rem);color:var(--gold);text-shadow:0 0 20px rgba(255,201,74,.6)}
+.rows{display:grid;grid-template-columns:1fr auto;gap:7px 12px;border-top:1px dashed #33429a;padding-top:14px}
+.rows b{text-align:right;color:var(--cyan)}
+.game{margin-top:22px;text-align:center}
+#pitch{position:relative;height:46px;border-radius:12px;background:linear-gradient(90deg,#8a6a3a,#b8955c);margin:14px 0;overflow:hidden}
+#zone{position:absolute;top:0;bottom:0;left:72%;width:16%;background:rgba(56,232,255,.4);border:2px solid var(--cyan)}
+#ball{position:absolute;top:13px;left:0;width:20px;height:20px;border-radius:50%;background:#c01d2e;box-shadow:inset -4px -4px 6px #600}
+#gameMsg{min-height:1.6em;margin-bottom:12px}
+
+/* Gallery */
+.gallery{columns:2 150px;column-gap:14px}
+.shot{break-inside:avoid;margin-bottom:14px;background:#fff;color:#111a40;padding:8px 8px 4px;border-radius:8px;cursor:pointer;transform:rotate(var(--r));transition:transform .25s,box-shadow .25s;border:0;width:100%;display:block;font-weight:500;box-shadow:0 8px 20px #0008}
+.shot:hover{transform:none;box-shadow:0 0 26px var(--cyan)}
+.shot img{width:100%;display:block;border-radius:4px}
+.shot span{display:block;padding:8px 2px;font-size:.85rem}
+.empty{grid-column:1/-1;text-align:center;border:2px dashed var(--royal);border-radius:16px;padding:28px;column-span:all}
+.tools{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+#light{position:fixed;inset:0;z-index:40;background:rgba(2,3,12,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;text-align:center}
+#light.on{display:flex}
+#light img{max-width:100%;max-height:68vh;border-radius:12px;box-shadow:0 0 40px rgba(56,232,255,.4)}
+#light nav{display:flex;gap:10px}
+
+/* Tribute */
+.tribute{text-align:center;position:relative;overflow:hidden;min-height:340px}
+.tribute .dates{color:var(--gold);letter-spacing:.2em;margin:8px 0 16px}
+.tribute p{margin-bottom:14px}
+.tribute blockquote{border-top:1px solid #33429a;padding-top:16px;color:var(--cyan);font:700 1.15rem 'Cinzel',serif}
+#spoiler{position:absolute;inset:0;background:#080c2a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;border-radius:20px;z-index:2}
+#spoiler[hidden]{display:none}
+
+/* Finale */
+#finale{text-align:center;padding-bottom:110px}
+#summon{font-size:1.3rem;padding:20px 34px;margin-top:28px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 50px var(--gold)}}
+#worthy{margin-top:26px;font-size:1.4rem;color:var(--gold);min-height:2em}
+body.shake main{animation:shake .5s}
+@keyframes shake{25%{transform:translate(-8px,4px)}50%{transform:translate(7px,-5px)}75%{transform:translate(-4px,-3px)}}
+#mute{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;width:48px;height:48px;padding:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body class="locked">
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="flash"></div>
+
+<!-- ========== OPENING GATE ========== -->
+<div id="gate">
+  <p class="tag">A summons from Asgard</p>
+  <h2>Are you worthy?</h2>
+  <button id="lift" aria-label="Press and hold to lift the hammer"><svg viewBox="0 0 100 100"><use href="#hammerShape"/></svg></button>
+  <p class="sub">Press &amp; hold to lift the hammer<br>(sound on 🔊)</p>
+</div>
+
+<!-- Original hammer drawing, reused twice -->
+<svg width="0" height="0" style="position:absolute">
+  <defs><linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f8ff"/><stop offset=".5" stop-color="#8fa3cc"/><stop offset="1" stop-color="#46578a"/></linearGradient></defs>
+  <g id="hammerShape">
+    <rect x="44" y="45" width="12" height="44" rx="3" fill="#7a4a24"/>
+    <path d="M44 55l12 6M44 66l12 6M44 77l12 6" stroke="#ffc94a" stroke-width="2.5"/>
+    <circle cx="50" cy="91" r="6" fill="#ffc94a"/>
+    <path d="M18 16h64l8 8v18l-8 8H18l-8-8V24z" fill="url(#steel)" stroke="#ffc94a" stroke-width="2"/>
+    <path d="M55 21L40 35h10l-6 11 18-16H52z" fill="#38e8ff"/>
+  </g>
+</svg>
+
+<main>
+<!-- ========== 1. HERO ========== -->
+<section id="hero">
+  <p class="tag">The Worthy Arrival</p>
+  <svg class="hammer" id="heroHammer" viewBox="-20 -10 140 120" aria-label="Hammer crackling with lightning">
+    <path class="zap" d="M10 20L-6 34l8 2-18 22"/><path class="zap" d="M90 18l18 12-9 4 17 20"/><path class="zap" d="M45 14L38 2l10 2-4-14"/>
+    <use href="#hammerShape"/>
+  </svg>
+  <h1>Happy Birthday, <span class="fname">Aarya!</span></h1>
+  <!-- ✏️ EDIT: opening line -->
+  <p class="lead">We only met this year, and somehow you're already one of the best friends I could ask for. Some people take ages to become family. You speed-ran it.</p>
+  <a class="down" href="#era">Scroll, mortal ↓</a>
+</section>
+
+<!-- ========== 2. INFLUENCER ERA ========== -->
+<section id="era" class="reveal">
+  <h2>The Influencer Era</h2>
+  <p class="sub">Remember who was subscriber number one.</p>
+  <div class="bolt-card">
+    <div class="profile">
+      <div class="avatar" id="avatar">A</div>
+      <!-- ✏️ EDIT: handle and bio -->
+      <div><b><span class="fname">Aarya</span> ✔️</b><small>@aarya · Instagram Creator · Road to 10K</small><small>Cricket brain. Music always on.</small></div>
+    </div>
+    <div class="count"><span id="subs">0</span><div>hype followers · goal: 10K on Instagram</div></div>
+    <div class="bar" aria-hidden="true"><i id="subBar"></i></div>
+    <button id="hype">➕ Follow / Hype Him Up</button>
+    <p id="hypeMsg" aria-live="polite">Tap to push him to 10K</p>
+    <div class="badges">
+      <!-- ✏️ EDIT: badge emoji, title (front) and hidden message (back) -->
+      <button class="flip"><span><i><b>🏆</b>Future 10K Followers</i><em>The 10K party is already planned in my head.</em></span></button>
+      <button class="flip"><span><i><b>😎</b>Main Character Energy</i><em>Walks in and the background music changes.</em></span></button>
+      <button class="flip"><span><i><b>👑</b>Reel King in the Making</i><em>Long may he post. Regularly. Please.</em></span></button>
+      <button class="flip"><span><i><b>🎧</b>Certified Music Lover</i><em>Has a song for every mood, and most reels.</em></span></button>
+      <button class="flip"><span><i><b>🤝</b>Elite Friend Tier</i><em>Unlocked in under a year. Rarest badge here.</em></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3. CRICKET ========== -->
+<section class="reveal">
+  <h2>The Scoreboard</h2>
+  <p class="sub">The birthday innings is still going.</p>
+  <div class="bolt-card board">
+    <div class="top"><span>● LIVE</span><span>BIRTHDAY XI</span></div>
+    <div class="big">NOT OUT</div>
+    <!-- ✏️ EDIT: stats -->
+    <div class="rows">
+      <span>Batter</span><b class="fname">Aarya</b>
+      <span>Cricket obsession</span><b>100%</b>
+      <span>Friendship strike rate</span><b>300.00</b>
+      <span>Bad days bowled out</span><b>All of them</b>
+      <span>Retirement plans</span><b>None</b>
+    </div>
+    <div class="game">
+      <b>🏏 Birthday Super Over</b>
+      <div id="pitch"><div id="zone"></div><div id="ball"></div></div>
+      <p id="gameMsg" aria-live="polite">Hit SWING when the ball is in the blue zone</p>
+      <button id="swing">Bowl to me 🏏</button>
+    </div>
+  </div>
+
+</section>
+
+<!-- ========== 4. GALLERY ========== -->
+<section class="reveal">
+  <h2>Memory Vault</h2>
+  <p class="sub">Tap a photo. Swipe through the lore.</p>
+  <div class="tools">
+    <button id="play" class="ghost">▶ Slideshow</button>
+    <button id="pick" class="ghost">📂 Photos missing? Load them</button>
+    <input id="files" type="file" accept="image/*,audio/*" multiple hidden>
+  </div>
+  <div class="gallery" id="gallery"></div>
+</section>
+
+<!-- ========== 5. THOR TRIBUTE ========== -->
+<section class="reveal">
+  <h2>In Loving Memory: Doomsday</h2>
+  <p class="sub">Please remove your helmets.</p>
+  <div class="bolt-card tribute">
+    <div id="spoiler">
+      <div style="font-size:3rem">⚠️</div>
+      <b class="epic">SPOILER for Avengers: Doomsday</b>
+      <p>Open only if you've seen it (or enjoy pain).</p>
+      <button id="unspoil">I can handle it</button>
+    </div>
+    <p class="tag">Fallen Hero</p>
+    <h3 class="epic" style="font-size:1.8rem;margin-top:10px">Thor Odinson</h3>
+    <p class="dates">2011 – 2026</p>
+    <!-- ✏️ EDIT: tribute text -->
+    <p>God of Thunder. Loser of hammers. Grower and un-grower of dad bods. He survived Ragnarok, Thanos and his own haircuts.</p>
+    <p>Then Doctor Doom happened. He went down holding Stormbreaker, and the rest of us went down holding our popcorn.</p>
+    <blockquote>The hammer can't pick itself up.<br>Someone has to. Congratulations, <span class="fname">Aarya</span>. It's you.</blockquote>
+  </div>
+</section>
+
+<!-- ========== 6. FINALE ========== -->
+<section id="finale" class="reveal">
+  <h2>One Last Thing</h2>
+  <!-- ✏️ EDIT: closing note -->
+  <p class="lead" style="margin:16px auto">Happy birthday, <span class="fname">Aarya</span>. I hope this year your reels blow up, you smash 10K followers, your ideas land, and your influencer journey goes further than either of us can picture. Keep being loud about the things you love. I'll be in the comments from day one.</p>
+  <p class="lead" style="margin:auto">Glad this year brought you into my life. Here's to many more. 💙</p>
+  <button id="summon">⚡ Summon the Thunder</button>
+  <p id="worthy" class="epic" aria-live="polite"></p>
+</section>
+</main>
+
+<div id="light" role="dialog" aria-label="Photo viewer">
+  <img id="big" alt="">
+  <p id="bigCap"></p>
+  <nav><button class="ghost" id="prev" aria-label="Previous">‹</button><button class="ghost" id="close">Close</button><button class="ghost" id="next" aria-label="Next">›</button></nav>
+</div>
+<audio id="song" loop preload="auto"></audio>
+<button id="mute" class="ghost" aria-label="Toggle sound">🔊</button>
+
+<script>
+/* =====================================================================
+   ✏️ CUSTOMISE HERE
+   PHOTOS: name files photo1.jpg, photo2.jpg, photo3.jpg ... as many as
+   you like. They are detected automatically (jpg, jpeg, png, webp).
+   CAPTIONS: line 1 = photo1, line 2 = photo2, and so on.
+   ===================================================================== */
+const CONFIG = {
+  name: "Aarya",
+  captions: [
+    "The origin story",
+    "Caught in 4K",
+    "Thumbnail material",
+    "No context needed",
+    "Main character, obviously",
+    "Core memory unlocked",
+    "Sponsored by chaos",
+    "Friendship: loading 100%"
+  ],
+  maxPhotos: 200,
+  // 🎵 MUSIC: put song.mp3 next to index.html (no file = built-in tune plays)
+  music: "song.mp3",
+  musicStarts: "worthy"   // "worthy" = final button, "start" = when the hammer lifts
+};
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$$('.fname').forEach(e => e.textContent = e.closest('h1') ? CONFIG.name + '!' : CONFIG.name);
+$('#avatar').textContent = CONFIG.name[0];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const buzz = p => navigator.vibrate && navigator.vibrate(p);
+
+/* ---------- Thunder sound (generated, no audio file needed) ---------- */
+let ac, muted = false;
+function thunder(vol = .6, len = 1.8){
+  if (muted) return;
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    const buf = ac.createBuffer(1, ac.sampleRate*len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 2.5);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = buf; f.type = 'lowpass'; f.frequency.setValueAtTime(2200, ac.currentTime);
+    f.frequency.exponentialRampToValueAtTime(90, ac.currentTime+len); g.gain.value = vol;
+    s.connect(f).connect(g).connect(ac.destination); s.start();
+  }catch(e){}
+}
+/* ---------- Music: your song, or an original built-in tune as backup ---------- */
+const song = $('#song'); song.src = CONFIG.music; song.volume = .8;
+let playing = false, synth = null;
+function tune(){
+  if (synth) return;
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+  const notes = [294,370,440,587,440,370, 247,294,370,494,370,294, 196,247,294,392,294,247, 220,277,330,440,330,277];
+  let i = 0;
+  synth = setInterval(() => {
+    if (muted) return;
+    const play = (hz, len, vol, type) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz;
+      g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime+len);
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+len); };
+    play(notes[i], .35, .12, 'triangle');
+    if (i % 6 === 0) play(notes[i]/2, 1.4, .14, 'sine');
+    i = (i+1) % notes.length;
+  }, 230);
+}
+function stopMusic(){ song.pause(); clearInterval(synth); synth = null; playing = false; }
+function startMusic(){
+  if (playing) return; playing = true;
+  song.play().catch(() => { if (playing) tune(); });
+}
+$('#mute').onclick = e => { muted = !muted; song.muted = muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; };
+
+/* ---------- Effects canvas: embers, confetti, lightning ---------- */
+const cv = $('#fx'), cx = cv.getContext('2d');
+let W, H, parts = [], bolts = [];
+function size(){ const r = Math.min(devicePixelRatio||1, 2); W = innerWidth; H = innerHeight; cv.width = W*r; cv.height = H*r; cx.setTransform(r,0,0,r,0,0); }
+addEventListener('resize', size); size();
+const embers = Array.from({length: calm?0:35}, () => ({x:Math.random()*W, y:Math.random()*H, v:.2+Math.random()*.6, r:Math.random()*1.8+.4}));
+function confetti(n, x=W/2, y=H*.6){
+  for (let i=0;i<n;i++) parts.push({x, y, vx:(Math.random()-.5)*14, vy:-Math.random()*16-3, a:Math.random()*6, s:5+Math.random()*7,
+    c:['#38e8ff','#ffc94a','#3d63ff','#fff','#ff5fa2'][i%5], life:140+Math.random()*60});
+}
+function strike(x = Math.random()*W){
+  let pts = [[x,0]], y = 0;
+  while (y < H*.85){ y += 20+Math.random()*40; x += (Math.random()-.5)*70; pts.push([x,y]); }
+  bolts.push({pts, life:14});
+}
+function flash(){ if(calm) return; const f=$('#flash'); f.animate([{opacity:0},{opacity:.55},{opacity:.05},{opacity:.3},{opacity:0}], 500); }
+(function loop(){
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle = '#38e8ff';
+  embers.forEach(e => { e.y -= e.v; if(e.y<0){e.y=H; e.x=Math.random()*W;} cx.globalAlpha=.45; cx.beginPath(); cx.arc(e.x,e.y,e.r,0,7); cx.fill(); });
+  cx.globalAlpha = 1;
+  bolts = bolts.filter(b => b.life-- > 0);
+  bolts.forEach(b => { cx.beginPath(); b.pts.forEach((p,i)=> i?cx.lineTo(...p):cx.moveTo(...p));
+    cx.globalAlpha=b.life/14; cx.strokeStyle='#38e8ff'; cx.lineWidth=7; cx.shadowColor='#38e8ff'; cx.shadowBlur=30; cx.stroke();
+    cx.strokeStyle='#fff'; cx.lineWidth=2; cx.stroke(); cx.shadowBlur=0; });
+  parts = parts.filter(p => p.life-- > 0 && p.y < H+30);
+  parts.forEach(p => { p.vy+=.3; p.vx*=.985; p.vy*=.985; p.x+=p.vx; p.y+=p.vy; p.a+=.2;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.a); cx.globalAlpha=Math.min(1,p.life/40); cx.fillStyle=p.c; cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2*Math.abs(Math.cos(p.a))+1); cx.restore(); });
+  cx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- Gate: hold to lift the hammer ---------- */
+const lift = $('#lift'); let prog = 0, timer, open = false;
+function enter(){
+  if (open) return; open = true; clearInterval(timer);
+  $('#gate').classList.add('gone'); document.body.classList.remove('locked');
+  flash(); thunder(); buzz([60,40,120]); if (CONFIG.musicStarts === 'start') startMusic(); [.2,.5,.8].forEach(p=>strike(W*p)); confetti(90);
+}
+function hold(e){
+  e.preventDefault(); clearInterval(timer);
+  timer = setInterval(()=>{ prog += 4; lift.style.setProperty('--p', prog); if (prog % 20 === 0) buzz(15); if (prog >= 100) enter(); }, 40);
+}
+function release(){ clearInterval(timer); if(!open){ prog = 0; lift.style.setProperty('--p',0); } }
+lift.addEventListener('pointerdown', hold);
+['pointerup','pointerleave','pointercancel'].forEach(t => lift.addEventListener(t, release));
+lift.addEventListener('keydown', e => (e.key==='Enter'||e.key===' ') && enter());
+lift.addEventListener('contextmenu', e => e.preventDefault());
+$('#heroHammer').onclick = () => { strike(); strike(); flash(); thunder(.4,1); };
+
+/* ---------- Scroll reveals ---------- */
+if ('IntersectionObserver' in window){
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } }), {threshold:.05});
+  $$('.reveal').forEach(e => io.observe(e));
+} else $$('.reveal').forEach(e => e.classList.add('on'));
+
+/* ---------- Hype counter ---------- */
+let subs = 0;
+try{ subs = +localStorage.getItem('hype10k') || 0; }catch(e){}
+const STEP = 500, cheers = ["W creator 🔥","The algorithm noticed!","Reel going viral 📈","Main character behaviour","Chat is going wild"];
+function showSubs(){ $('#subs').textContent = subs.toLocaleString('en-IN'); $('#subBar').style.width = Math.min(100, subs/100) + '%'; }
+showSubs();
+$('#hype').onclick = e => {
+  const before = subs; subs += STEP; showSubs();
+  try{ localStorage.setItem('hype10k', subs); }catch(x){}
+  const n = $('#subs'); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop');
+  const r = e.currentTarget.getBoundingClientRect();
+  const f = document.createElement('span'); f.className='float'; f.textContent = ['⚡','❤️','🔥','👑','🎉'][Math.random()*5|0];
+  f.style.left = r.left + Math.random()*r.width + 'px'; f.style.top = r.top + 'px';
+  document.body.appendChild(f); setTimeout(()=>f.remove(), 1100);
+  buzz(20);
+  if (before < 10000 && subs >= 10000){ $('#hypeMsg').textContent = "🏆 10K! He made it!"; confetti(250); flash(); thunder(); }
+  else $('#hypeMsg').textContent = cheers[(subs/STEP) % cheers.length];
+};
+$$('.flip').forEach(b => b.onclick = () => { b.classList.toggle('on'); buzz(15); });
+
+/* ---------- Super Over mini game ---------- */
+const ball = $('#ball'), swing = $('#swing'), msg = $('#gameMsg');
+let balls = 0, runs = 0, pos = 0, live = false, speed, last, running = false;
+function bowl(){ pos = 0; live = true; speed = 55 + Math.random()*45; last = performance.now(); requestAnimationFrame(roll); }
+function roll(t){
+  if (!live) return;
+  pos += speed * Math.min(t-last, 50)/1000; last = t; ball.style.left = Math.min(pos,95) + '%';
+  if (pos >= 95) return result(0, "Bowled past you!");
+  requestAnimationFrame(roll);
+}
+function result(r, text){
+  live = false; balls++; runs += r;
+  msg.textContent = `${text} · ${runs} runs (${balls}/6)`;
+  if (balls < 6) setTimeout(bowl, 900);
+  else { running = false; swing.textContent = 'Play again';
+    msg.textContent = `Over done: ${runs} runs. ${runs>=20 ? "Birthday boy is UNSTOPPABLE 🏆" : "Still NOT OUT. Go again!"}`;
+    if (runs >= 20) confetti(150); }
+}
+swing.onclick = () => {
+  if (!running){ running = true; balls = runs = 0; swing.textContent = 'SWING! 🏏'; msg.textContent = 'Here it comes…'; setTimeout(bowl, 700); return; }
+  if (!live) return;
+  const mid = pos + 3, off = Math.abs(mid - 80);
+  if (off < 4){ result(6, "SIX! ⚡"); confetti(60); thunder(.3,.6); buzz(60); }
+  else if (off < 9) result(4, "FOUR! 🔥");
+  else if (off < 16) result(1, "Quick single");
+  else result(0, "Swing and a miss");
+};
+
+/* ---------- Gallery: auto-detects photo1, photo2, ... ---------- */
+const gallery = $('#gallery'); let photos = [], cur = 0, show;
+const tryImg = src => new Promise(res => { const i = new Image(); i.onload = ()=>res(src); i.onerror = ()=>res(null); i.src = src; });
+function addPhoto(src, n){
+  const i = photos.length, cap = CONFIG.captions[n-1] || `Memory #${n}`;
+  photos.push({src, cap});
+  const b = document.createElement('button'); b.className='shot'; b.style.setProperty('--r', (i%2?1.6:-1.6)+'deg');
+  const img = new Image(); img.src = src; img.alt = cap; img.loading = 'lazy';
+  const s = document.createElement('span'); s.textContent = cap;
+  b.append(img, s); b.onclick = () => view(i); gallery.appendChild(b);
+  if (i === 0){ const a = $('#avatar'); a.textContent=''; a.style.backgroundImage = `url("${src}")`; }
+}
+function emptyNote(){ gallery.innerHTML = '<div class="empty">📸 No photos found yet.<br>Put photo1.jpg, photo2.jpg… beside index.html,<br>or tap <b>Load them</b> above.</div>'; }
+let manual = false;
+(async function findPhotos(){
+  let gap = 0;
+  for (let n=1; n<=CONFIG.maxPhotos && gap<3 && !manual; n++){
+    let found = null;
+    for (const ext of ['jpg','jpeg','png','webp','JPG']){ found = await tryImg(`photo${n}.${ext}`); if(found) break; }
+    if (manual) return;
+    if (found){ addPhoto(found, n); gap = 0; } else gap++;
+  }
+  if (!photos.length && !manual) emptyNote();
+})();
+
+/* Backup for phones that block local files: pick the files by hand */
+$('#pick').onclick = () => $('#files').click();
+$('#files').onchange = e => {
+  const all = [...e.target.files].sort((a,b) => a.name.localeCompare(b.name, undefined, {numeric:true}));
+  const aud = all.find(f => f.type.startsWith('audio'));
+  if (aud){ stopMusic(); song.src = URL.createObjectURL(aud); }
+  const imgs = all.filter(f => f.type.startsWith('image'));
+  if (!imgs.length) return;
+  manual = true; gallery.innerHTML = ''; photos = [];
+  imgs.forEach((f,i) => { const m = f.name.match(/photo(\d+)/i); addPhoto(URL.createObjectURL(f), m ? +m[1] : i+1); });
+};
+
+
+/* Lightbox + slideshow */
+function view(i){
+  if (!photos.length) return;
+  cur = (i + photos.length) % photos.length;
+  $('#big').src = photos[cur].src; $('#big').alt = photos[cur].cap;
+  $('#bigCap').textContent = `${photos[cur].cap}  (${cur+1}/${photos.length})`;
+  $('#light').classList.add('on'); document.body.classList.add('locked');
+}
+function shut(){ $('#light').classList.remove('on'); document.body.classList.remove('locked'); clearInterval(show); }
+$('#close').onclick = shut;
+$('#prev').onclick = () => { clearInterval(show); view(cur-1); };
+$('#next').onclick = () => { clearInterval(show); view(cur+1); };
+$('#play').onclick = () => { if(!photos.length) return; view(0); clearInterval(show); show = setInterval(()=>view(cur+1), 2500); };
+let tx = 0;
+$('#light').addEventListener('touchstart', e => tx = e.touches[0].clientX, {passive:true});
+$('#light').addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50){ clearInterval(show); view(cur + (d<0?1:-1)); } });
+addEventListener('keydown', e => { if(!$('#light').classList.contains('on')) return;
+  if(e.key==='Escape') shut(); if(e.key==='ArrowLeft') view(cur-1); if(e.key==='ArrowRight') view(cur+1); });
+
+/* ---------- Tribute + finale ---------- */
+$('#unspoil').onclick = () => { $('#spoiler').hidden = true; flash(); thunder(.4,1.4); };
+$('#summon').onclick = () => {
+  thunder(.8,2.6); startMusic(); buzz([100,60,100,60,300]); flash();
+  if (!calm){ document.body.classList.add('shake'); setTimeout(()=>document.body.classList.remove('shake'), 500); }
+  for (let i=0;i<8;i++) setTimeout(()=>{ strike(); confetti(70, Math.random()*W, H*(.4+Math.random()*.4)); }, i*260);
+  setTimeout(flash, 1100);
+  $('#worthy').textContent = `⚡ ${CONFIG.name} IS WORTHY ⚡`;
+  $('#summon').textContent = '⚡ Summon it again';
+};
+</script>
+</body>
+</html>
